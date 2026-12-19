@@ -134,7 +134,7 @@
 | `venn-style` | `(:)` | 通用 | 透传给 `venn2` / `venn3` 的样式属性。 |
 | `label-style` | `(:)` | 通用 | 词项标签的文本样式属性。 |
 | `mark-style` | `(:)` | 通用 | `mark` 的文本样式属性。 |
-| `stars` | `false` | `syllogism` | 按 Gensler 星号检验法为词项标注 `*`。 |
+| `stars` | `false` | `syllogism` | 按 Gensler 标星测试为词项标注 `*`。 |
 | `existential-import` | `false` | `syllogism` | 检验 `valid` 时假定所有词项类均非空。 |
 
 ## 开发工具
