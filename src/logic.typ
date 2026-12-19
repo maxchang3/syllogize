@@ -28,7 +28,7 @@
 // predicate.
 #let _parse-prop(code) = {
   assert(
-    type(code) == str and code.match(regex("^[A-Z][AEIO][A-Z]$")) != none,
+    type(code) == str and regex("^[A-Z][AEIO][A-Z]$") in code,
     message: "Invalid proposition "
       + repr(code)
       + ": expected 3 uppercase letters matching ^[A-Z][AEIO][A-Z]$ (e.g. \"MAP\", \"SEP\", \"SIP\", \"SOP\").",
@@ -111,21 +111,15 @@
 // they rule out; particular premises are then evaluated against the shaded
 // result, so a witness only covers regions that are still open.
 #let _eval-premises(premises, regions, slot-of) = {
-  let shaded = ()
-  for prop in premises {
-    if prop.kind in ("A", "E") {
-      for k in _match-regions(regions, prop, slot-of) {
-        if k not in shaded { shaded.push(k) }
-      }
-    }
-  }
-  let marks = ()
-  for prop in premises {
-    if prop.kind in ("I", "O") {
-      let witness = _match-regions(regions, prop, slot-of).filter(k => k not in shaded)
-      if witness.len() > 0 { marks.push(witness) }
-    }
-  }
+  let shaded = premises
+    .filter(p => p.kind in ("A", "E"))
+    .map(p => _match-regions(regions, p, slot-of))
+    .flatten()
+    .dedup()
+  let marks = premises
+    .filter(p => p.kind in ("I", "O"))
+    .map(p => _match-regions(regions, p, slot-of).filter(k => k not in shaded))
+    .filter(w => w.len() > 0)
   (shaded: shaded, marks: marks)
 }
 
@@ -150,4 +144,30 @@
     )
     by-premise or by-import
   }
+}
+
+/// Check whether a categorical syllogism is valid without rendering a diagram.
+///
+/// Validates `major`, `minor`, and `conclusion` using the same rules as
+/// `syllogism` and returns a boolean verdict. Useful for programmatic checks
+/// or batch analysis without constructing a CeTZ canvas.
+///
+/// ```example
+/// #is-valid("MAP", "SAM", "SAP")
+/// #is-valid(..forms.darapti, existential-import: true)
+/// ```
+///
+/// - major (str): Major premise, e.g. `"MAP"`.
+/// - minor (str): Minor premise, e.g. `"SAM"`.
+/// - conclusion (str): Conclusion, e.g. `"SAP"`.
+/// - existential-import (bool): Whether to assume every term denotes something (the Aristotelian standpoint).
+/// -> bool
+#let is-valid(major, minor, conclusion, existential-import: false) = {
+  let p1 = _parse-prop(major)
+  let p2 = _parse-prop(minor)
+  let conc = _parse-prop(conclusion)
+  let (term-a, term-b, term-c) = _validate-syllogism(p1, p2, conc)
+  let slot-of(term) = if term == term-a { "a" } else if term == term-b { "b" } else { "c" }
+  let evaluated = _eval-premises((p1, p2), _regions3, slot-of)
+  _check-validity(evaluated, conc, slot-of, existential-import: existential-import)
 }
