@@ -1,15 +1,18 @@
 // Rendering helpers for syllogize: localized formula formatting, step hiding,
 // and CeTZ drawing utilities.
 
+#import "@preview/cetz:0.5.2"
+#import "@preview/cetz-venn:0.2.0": venn2, venn3
+
 /* Localization */
 
 // Wording of the four categorical proposition kinds (`A`, `E`, `I`, and `O`).
 #let _i18n = (
   ar: (
-    A: (s, p) => [كل #(s) هو #(p)],
-    E: (s, p) => [لا شيء من #(s) هو #(p)],
-    I: (s, p) => [بعض #(s) هو #(p)],
-    O: (s, p) => [بعض #(s) ليس #(p)],
+    A: (s, p) => [\u{2067}كل #(s) هو #(p)\u{2069}],
+    E: (s, p) => [\u{2067}لا شيء من #(s) هو #(p)\u{2069}],
+    I: (s, p) => [\u{2067}بعض #(s) هو #(p)\u{2069}],
+    O: (s, p) => [\u{2067}بعض #(s) ليس #(p)\u{2069}],
   ),
   ca: (
     A: (s, p) => [Tots els #s són #p],
@@ -78,10 +81,10 @@
     O: (s, p) => [ある #(s) は #(p) でない],
   ),
   ko: (
-    A: (s, p) => [모든  #(s) 는  #(p) 이다],
-    E: (s, p) => [어떤  #(s) 도  #(p) 가 아니다],
-    I: (s, p) => [어떤  #(s) 는  #(p) 이다],
-    O: (s, p) => [어떤  #(s) 는  #(p) 가 아니다],
+    A: (s, p) => [모든 #(s) 는 #(p) 이다],
+    E: (s, p) => [어떤 #(s) 도 #(p) 가 아니다],
+    I: (s, p) => [어떤 #(s) 는 #(p) 이다],
+    O: (s, p) => [어떤 #(s) 는 #(p) 가 아니다],
   ),
   pt: (
     A: (s, p) => [Todos os #s são #p],
@@ -96,7 +99,7 @@
     O: (s, p) => [Некоторые #s не являются #p],
   ),
   zh: (
-    A: (s, p) => [所有的 #(s)是 #(p)],
+    A: (s, p) => [所有的 #(s) 是 #(p)],
     E: (s, p) => [没有 #(s) 是 #(p)],
     I: (s, p) => [有的 #(s) 是 #(p)],
     O: (s, p) => [有的 #(s) 不是 #(p)],
@@ -112,6 +115,8 @@
 /* Visibility */
 
 #let _maybe-hide(hidden, body) = if hidden { hide(body) } else { body }
+
+#let _maybe-hide-draw(hidden, body) = if hidden { cetz.draw.hide(bounds: true, body) } else { body }
 
 /* Locale lookup */
 
@@ -131,10 +136,23 @@
   if base in _i18n { base } else { none }
 }
 
+// Applies Typst's `text(lang: ..., region: ...)` for an explicit built-in
+// locale key so that RTL scripts (e.g. Arabic), CJK glyph localization, and
+// PDF/UA language tags work even when the surrounding document uses a
+// different language.
+#let _apply-locale-text(key, body) = {
+  if key == "zh-tw" {
+    text(lang: "zh", region: "tw", body)
+  } else {
+    text(lang: key, body)
+  }
+}
+
 // Calls `fn` with the wording table for `lang`.
 // - `auto`: resolved from the document's `text.lang` and `text.region` at
 //   layout time, falling back to English.
-// - `str`: matched by normalized language tag (e.g. `"en"`, `"zh-TW"`, `"ja"`).
+// - `str`: matched by normalized language tag (e.g. `"en"`, `"zh-TW"`, `"ja"`),
+//   and wrapped with the matching `text(lang: ...)` attributes.
 // - `dictionary`: merged over the English defaults for custom languages or
 //   wording.
 #let _with-locale(lang, fn) = {
@@ -155,7 +173,7 @@
         + _i18n.keys().map(repr).join(", ")
         + ", a custom locale dictionary, or auto.",
     )
-    fn(_i18n.at(key))
+    _apply-locale-text(key, fn(_i18n.at(key)))
   }
 }
 
@@ -174,11 +192,10 @@
       let base = labels.at(term)
       if starred { [#base#super[#h(0.06em)\*]] } else { base }
     } else {
-      // `eval(term, mode: "math")` produces a true math identifier so OpenType
-      // MATH italic correction keeps the superscript `*` clear of leaning
-      // glyphs like `P`, `S`, and `F`.
-      let sym = eval(term, mode: "math")
-      if starred { $#sym^*$ } else { $#sym$ }
+      // `eval(..., mode: "math")` produces a single inline math equation with a
+      // true math identifier so OpenType MATH italic correction keeps the
+      // superscript `*` clear of leaning glyphs like `P`, `S`, and `F`.
+      eval(if starred { term + "^*" } else { term }, mode: "math")
     }
   }
   (locale.at(prop.kind))(node(prop.subj, star-s), node(prop.pred, star-p))
@@ -186,15 +203,30 @@
 
 /* Drawing helpers */
 
+// Resolves `shade` inside a CeTZ canvas context. `auto` follows the canvas's
+// active stroke paint (which `proposition` and `syllogism` bind to `text.fill`).
+#let _resolve-shade(shade, ctx) = {
+  if shade != auto { return shade }
+  let st = ctx.style.stroke
+  let paint = if type(st) == dictionary {
+    st.at("paint", default: auto)
+  } else if type(st) == stroke {
+    st.paint
+  } else if type(st) in (color, gradient, tiling) {
+    st
+  } else {
+    auto
+  }
+  if paint == auto { black } else { paint }
+}
+
 // Builds the argument dictionary for `venn2` / `venn3`. Unlike raw cetz-venn,
-// regions and the frame are transparent by default, so diagrams sit on any
-// background. Setting `fill` or any `*-fill` key in `venn-style` opts out.
-// `frame` controls the outer rectangle stroke (`auto`/`true` inherits stroke,
-// `none`/`false` hides it, or pass a custom stroke). Fills for shaded regions
-// always take precedence.
+// regions and the frame are transparent by default (`fill: none`), so diagrams
+// sit on any background while still allowing `venn-style.fill` or any `*-fill`
+// key to override specific regions. `frame` controls the outer rectangle stroke
+// (`auto`/`true` inherits stroke, `none`/`false` hides it, or pass a custom
+// stroke). Fills for shaded regions always take precedence.
 #let _venn-args(venn-style, fills, frame: auto, frame-key: "not-abc-stroke") = {
-  let has-fill = venn-style.keys().any(k => k == "fill" or k.ends-with("-fill"))
-  let defaults = if has-fill { (:) } else { (fill: none) }
   let frame-override = if frame == auto or frame == true {
     (:)
   } else if frame == false or frame == none {
@@ -202,7 +234,7 @@
   } else {
     ((frame-key): frame)
   }
-  defaults + venn-style + frame-override + fills
+  (fill: none) + venn-style + frame-override + fills
 }
 
 // Sizes and styles the existential mark relative to the canvas unit.
@@ -219,5 +251,16 @@
 // Sizes and styles a term label relative to the canvas unit.
 #let _build-label(term, length, label-style) = {
   let style = (size: 0.4 * length) + label-style
-  text(..style, $#math.italic(term)$)
+  text(..style, eval(term, mode: "math"))
+}
+
+// Wraps a CeTZ drawing block in a canvas whose default stroke (and `shade: auto`)
+// inherits the document's active `text.fill`, enabling automatic light/dark
+// theme adaptation.
+#let _render-canvas(length, hidden, body) = context {
+  let fg = text.fill
+  _maybe-hide(hidden, cetz.canvas(length: length, {
+    cetz.draw.set-style(stroke: fg)
+    body
+  }))
 }
