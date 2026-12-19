@@ -46,7 +46,7 @@ See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examp
 
 - **`valid`** is always evaluated from both premises (independent of `step`), so you can format or omit the verdict as needed.
 - **`existential-import: true`** evaluates validity from the Aristotelian standpoint (assuming every term class is non-empty), affecting `valid` for particular conclusions without altering the diagram.
-- **`stars: true`** annotates terms with `*` using Gensler's star test.
+- **`stars: true`** annotates terms with `*` using Gensler's star test. [^1]
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
@@ -143,3 +143,5 @@ Maintained with [Typush](https://github.com/Vncntvx/typush), [Typst Upgrade](htt
 ## License
 
 [MIT](LICENSE)
+
+[^1]: See *Gensler, Harry J. Introduction to Logic. 3rd ed. New York: Routledge, 2017.*

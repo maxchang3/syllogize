@@ -46,7 +46,7 @@
 
 - **`valid`** 始终基于完整前提判定（不受 `step` 影响），便于按需排版或省略结论。
 - **`existential-import: true`** 按亚里士多德观点检验有效性（假定每个词项类均非空），仅影响特称结论的 `valid`，不改变图表。
-- **`stars: true`** 按 Gensler 标星测试为词项标注 `*`。
+- **`stars: true`** 按 Gensler 标星测试为词项标注 `*` [^1]。
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
@@ -144,3 +144,5 @@
 ## LICENSE
 
 [MIT](LICENSE)
+
+[^1]: 见 *Gensler, Harry J. Introduction to Logic. 3rd ed. New York: Routledge, 2017.*
