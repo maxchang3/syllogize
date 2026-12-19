@@ -1,6 +1,7 @@
-// Rendering and API smoke tests for `proposition` and `syllogism`.
+// Rendering and API smoke tests for `proposition`, `syllogism`, and CeTZ draw helpers.
 
-#import "/src/lib.typ": proposition, syllogism
+#import "@preview/cetz:0.5.2"
+#import "/src/lib.typ": draw-proposition, draw-syllogism, forms, proposition, syllogism
 
 // Equation numbering should not leak into syllogism formulas.
 #set math.equation(numbering: "(1)")
@@ -61,6 +62,9 @@
   [#r.formula ]
 }
 
+// RTL syllogism formula (Arabic)
+#syllogism(..forms.barbara, lang: "ar", length: 0.6cm).formula
+
 // Custom locale dictionary
 #let custom-locale = (
   A: (s, p) => [Every #s is #p],
@@ -72,10 +76,29 @@
 #assert.eq(custom-res.valid, true)
 #custom-res.formula
 
-// Frame options: hidden (`none` / `false`) and custom stroke
+// Frame options: hidden (`none` / `false`), custom stroke, and partial `*-fill`
 #proposition("MAP", frame: none, length: 0.6cm).diagram
 #syllogism("MAP", "SIM", "SIP", frame: false, length: 0.6cm).diagram
 #syllogism("MAP", "SIM", "SIP", frame: (paint: gray, dash: "dashed"), length: 0.6cm).diagram
+#box(fill: luma(230), inset: 6pt, syllogism("MAP", "SIM", "SIP", venn-style: (not-abc-fill: rgb("#ddeeff")), length: 0.6cm).diagram)
+
+// Dark-mode adaptation: stroke and `shade: auto` follow `text.fill`
+#box(fill: rgb("#1e1e2e"), inset: 8pt, {
+  set text(fill: rgb("#cdd6f4"))
+  let res = syllogism(..forms.darii, length: 0.6cm)
+  stack(dir: ltr, spacing: 1em, res.formula, res.diagram)
+})
+
+// CeTZ draw-level primitives with forwarded anchors
+#cetz.canvas(length: 0.6cm, {
+  import cetz.draw: content, line, translate
+  draw-proposition("MAP", name: "p")
+  line((0, 2.4), "p.a", stroke: red)
+  translate((6.5, 0))
+  draw-syllogism(..forms.darii, name: "s", shade: luma(180))
+  line((2.5, 2.5), "s.abc", stroke: blue)
+  content((2.5, 2.8), anchor: "south", [witness])
+})
 
 // Steps -1..3 and tiling shade
 #let hatch = tiling(size: (6pt, 6pt))[
