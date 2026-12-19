@@ -1,4 +1,4 @@
-#import "@preview/touying:0.6.1": *
+#import "@preview/touying:0.8.1": *
 #import themes.simple: *
 #import "@preview/syllogize:0.0.1": forms, syllogism
 
@@ -47,8 +47,7 @@
   #grid(
     columns: (1fr, 1fr),
     align: center + horizon,
-    stack(dir: ttb, spacing: 0.6em, formula, verdict(valid)),
-    diagram,
+    stack(dir: ttb, spacing: 0.6em, formula, verdict(valid)), diagram,
   )
 ])
 
@@ -59,7 +58,6 @@
   #grid(
     columns: (1fr, 1fr),
     align: center + horizon,
-    alternatives(..frames.map(f => f.formula)),
-    alternatives(..frames.map(f => f.diagram)),
+    alternatives(..frames.map(f => f.formula)), alternatives(..frames.map(f => f.diagram)),
   )
 ]

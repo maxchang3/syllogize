@@ -1,7 +1,7 @@
 // Rendering helpers for syllogize: localized formula formatting, step hiding,
 // and CeTZ drawing utilities.
 
-#import "@preview/cetz:0.5.2"
+#import "@preview/cetz:0.5.3"
 #import "@preview/cetz-venn:0.2.0": venn2, venn3
 
 /* Localization */
