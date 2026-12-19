@@ -45,6 +45,7 @@
 </p>
 
 - **`valid`** 始终基于完整前提判定（不受 `step` 影响），便于按需排版或省略结论。
+- **`is-valid(major, minor, conclusion, existential-import: false)`** 直接返回有效性布尔值，无需构造文氏图与公式。
 - **`existential-import: true`** 按亚里士多德观点检验有效性（假定每个词项类均非空），仅影响特称结论的 `valid`，不改变图表。
 - **`stars: true`** 按 Gensler 标星测试为词项标注 `*` [^1]。
 
@@ -63,6 +64,14 @@
 ) // valid: true
 ```
 
+<p align="center">
+  <img src="assets/existential-import.svg" alt="Darapti（MAP、MAS、SIP）在布尔观点与亚里士多德观点下的对比">
+</p>
+
+### 预设三段论（`forms`）
+
+`forms` 是一个导出的字典，将 24 个传统有效三段论的拉丁助记名（15 个布尔观点无条件有效式 + 9 个存在预设条件有效式）映射到使用标准词项 `S`、`P`、`M` 的 `(major, minor, conclusion)` 三元组，可直接展开传入 `syllogism`、`is-valid` 或 `draw-syllogism`（如 `..forms.barbara`）。
+
 | 格 | 无条件有效（布尔观点） | 条件有效（亚里士多德观点） |
 | --- | --- | --- |
 | 1 | `barbara`, `celarent`, `darii`, `ferio` | `barbari`, `celaront` |
@@ -70,15 +79,11 @@
 | 3 | `datisi`, `disamis`, `ferison`, `bocardo` | `darapti`, `felapton` |
 | 4 | `camenes`, `dimaris`, `fresison` | `bramantip`, `camenos`, `fesapo` |
 
-<p align="center">
-  <img src="assets/existential-import.svg" alt="Darapti（MAP、MAS、SIP）在布尔观点与亚里士多德观点下的对比">
-</p>
-
 ## 词项替换、多语言与样式
 
 - **`labels`** 将公式中的词项字母替换为自定义内容（文氏图圆圈旁仍保留单字母）。
 - **`lang`** 默认为 `auto`（跟随 `text.lang` / `text.region`，未命中时回退英文），也支持自定义 `(A, E, I, O)` 语言字典或任意内置语言标签：`ar`、`ca`、`cs`、`da`、`de`、`en`、`es`、`et`、`fi`、`fr`、`it`、`ja`、`ko`、`pt`、`ru`、`zh`、`zh-TW`（支持 BCP-47 区域变体）。
-- **样式复用**：通过 `.with(...)` 封装统一主题；未涂黑区域与外框内部默认透明（在 `venn-style` 中设置 `fill` 或 `*-fill` 可覆盖）。
+- **样式复用**：通过 `.with(...)` 封装统一主题；默认描边与 `shade: auto` 会自动跟随 `text.fill`（适配暗色主题），未涂黑区域与外框内部默认透明（在 `venn-style` 中设置 `fill` 或 `*-fill` 可覆盖）。
 
 ```typst
 #let hatch = tiling(size: (6pt, 6pt))[
@@ -118,7 +123,25 @@
   <img src="assets/steps.svg" alt="Disamis（IAI-3）从 step 0 到 step 3 的四帧分步演示">
 </p>
 
+## CeTZ 组合绘制
+
+若需在自定义 `cetz.canvas` 中嵌入文氏图并叠加箭头或批注，可直接调用 `draw-proposition` 与 `draw-syllogism`。它们会自动跟随外层画布的 `length` 缩放、`shade: auto` 继承当前 CeTZ 描边颜色，并在指定 `name` 后转发 `venn2` / `venn3` 的全部区域锚点：
+
+```typst
+#import "@preview/cetz:0.5.2"
+#import "@preview/syllogize:0.0.1": draw-syllogism, forms
+
+#cetz.canvas({
+  import cetz.draw: content, line
+  draw-syllogism(..forms.darii, name: "s")
+  line((2.5, 2.5), "s.abc", stroke: blue)
+  content((2.5, 2.7), anchor: "south", [witness])
+})
+```
+
 ## 参数概览
+
+下表列出 `proposition` 与 `syllogism` 的全部可选参数：
 
 | 参数 | 默认值 | 适用 | 说明 |
 | --- | --- | --- | --- |
@@ -126,7 +149,7 @@
 | `lang` | `auto` | 通用 | 内置语言标签、自定义语言字典或 `auto`。 |
 | `step` | `none` | 通用 | 分步动画步骤（`int` 或 `none`）。 |
 | `length` | `1cm` | 通用 | 画布基准单位，等比缩放圆、偏移量与字号。 |
-| `shade` | `black` | 通用 | 空区域填充（`color`、`gradient`、`tiling` 或 `none`）。 |
+| `shade` | `auto` | 通用 | 空区域填充（`auto` 跟随 `text.fill`，或 `color`、`gradient`、`tiling`、`none`）。 |
 | `mark` | `$crossmark$` | 通用 | 非空区域或边界上的存在标记内容。 |
 | `mark-bg` | `none` | 通用 | `mark` 后方的背景填充。 |
 | `label-offset` | `0.8` | 通用 | 词项标签距圆心的偏移量（画布单位）。 |
@@ -136,6 +159,8 @@
 | `mark-style` | `(:)` | 通用 | `mark` 的文本样式属性。 |
 | `stars` | `false` | `syllogism` | 按 Gensler 标星测试为词项标注 `*`。 |
 | `existential-import` | `false` | `syllogism` | 检验 `valid` 时假定所有词项类均非空。 |
+
+> `draw-proposition` 与 `draw-syllogism` 接收相同的绘图参数（`step`、`shade`、`mark`、`mark-bg`、`label-offset`、`frame`、`venn-style`、`label-style`、`mark-style`）以及可选的 `name`（`str` 或 `none`）。
 
 ## 开发工具
 

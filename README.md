@@ -45,6 +45,7 @@ See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examp
 </p>
 
 - **`valid`** is always evaluated from both premises (independent of `step`), so you can format or omit the verdict as needed.
+- **`is-valid(major, minor, conclusion, existential-import: false)`** returns the boolean validity directly without constructing a diagram or formula.
 - **`existential-import: true`** evaluates validity from the Aristotelian standpoint (assuming every term class is non-empty), affecting `valid` for particular conclusions without altering the diagram.
 - **`stars: true`** annotates terms with `*` using Gensler's star test. [^1]
 
@@ -52,15 +53,24 @@ See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examp
 #import "@preview/syllogize:0.0.1": forms, syllogism
 
 #let darapti-bool = syllogism(
-  ..forms.darapti, 
-  stars: true
+  ..forms.darapti,
+  stars: true,
 ) // valid: false
 
 #let darapti-arist = syllogism(
-  ..forms.darapti, stars: true,
-  existential-import: true
+  ..forms.darapti,
+  stars: true,
+  existential-import: true,
 ) // valid: true
 ```
+
+<p align="center">
+  <img src="assets/existential-import.svg" alt="Darapti (MAP, MAS, SIP) compared under Boolean and Aristotelian standpoints">
+</p>
+
+### Named Forms (`forms`)
+
+`forms` is an exported dictionary mapping the 24 traditionally named valid syllogisms (15 unconditionally valid under the Boolean standpoint, plus 9 conditionally valid under existential import) to `(major, minor, conclusion)` tuples using standard terms `S`, `P`, and `M`. Spread any entry directly into `syllogism`, `is-valid`, or `draw-syllogism` (e.g. `..forms.barbara`).
 
 | Figure | Unconditionally valid (Boolean) | Conditionally valid (Aristotelian) |
 | --- | --- | --- |
@@ -69,15 +79,11 @@ See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examp
 | 3 | `datisi`, `disamis`, `ferison`, `bocardo` | `darapti`, `felapton` |
 | 4 | `camenes`, `dimaris`, `fresison` | `bramantip`, `camenos`, `fesapo` |
 
-<p align="center">
-  <img src="assets/existential-import.svg" alt="Darapti (MAP, MAS, SIP) compared under Boolean and Aristotelian standpoints">
-</p>
-
 ## Labels, Languages & Styling
 
 - **`labels`** replaces term letters in the formula (diagram labels stay single-letter).
 - **`lang`** defaults to `auto` (follows `text.lang` / `text.region`, falling back to English), or accepts a custom `(A, E, I, O)` dictionary or any built-in tag: `ar`, `ca`, `cs`, `da`, `de`, `en`, `es`, `et`, `fi`, `fr`, `it`, `ja`, `ko`, `pt`, `ru`, `zh`, `zh-TW` (BCP-47 variants supported).
-- **Styling**: use `.with(...)` to reuse a theme; unshaded regions and the frame are transparent by default (set `fill` or `*-fill` in `venn-style` to override).
+- **Styling**: use `.with(...)` to reuse a theme; strokes and `shade: auto` follow `text.fill` (adapting automatically to dark themes), while unshaded regions and the frame are transparent by default (set `fill` or `*-fill` in `venn-style` to override).
 
 ```typst
 #let hatch = tiling(size: (6pt, 6pt))[
@@ -117,7 +123,25 @@ See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examp
   <img src="assets/steps.svg" alt="Four frames of Disamis (IAI-3) at steps 0 to 3">
 </p>
 
+## CeTZ Integration
+
+To embed diagrams inside an existing `cetz.canvas` and overlay custom arrows or annotations, use `draw-proposition` and `draw-syllogism`. They scale automatically with the enclosing canvas's `length`, inherit the active CeTZ stroke paint for `shade: auto`, and forward all `venn2` / `venn3` region anchors when `name` is set:
+
+```typst
+#import "@preview/cetz:0.5.2"
+#import "@preview/syllogize:0.0.1": draw-syllogism, forms
+
+#cetz.canvas({
+  import cetz.draw: content, line
+  draw-syllogism(..forms.darii, name: "s")
+  line((2.5, 2.5), "s.abc", stroke: blue)
+  content((2.5, 2.7), anchor: "south", [witness])
+})
+```
+
 ## Parameters
+
+The table below lists all optional parameters for `proposition` and `syllogism`:
 
 | Parameter | Default | Scope | Description |
 | --- | --- | --- | --- |
@@ -125,7 +149,7 @@ See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examp
 | `lang` | `auto` | Both | Language tag, custom locale dictionary, or `auto`. |
 | `step` | `none` | Both | Animation step (`int` or `none`). |
 | `length` | `1cm` | Both | Base canvas unit scaling geometry, offsets, and text sizes. |
-| `shade` | `black` | Both | Empty-region fill (`color`, `gradient`, `tiling`, or `none`). |
+| `shade` | `auto` | Both | Empty-region fill (`auto` follows `text.fill`, or `color`, `gradient`, `tiling`, `none`). |
 | `mark` | `$crossmark$` | Both | Content marking a non-empty region or boundary. |
 | `mark-bg` | `none` | Both | Background fill behind `mark`. |
 | `label-offset` | `0.8` | Both | Distance of term labels from circles (canvas units). |
@@ -135,6 +159,8 @@ See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examp
 | `mark-style` | `(:)` | Both | Text attributes for `mark`. |
 | `stars` | `false` | `syllogism` | Annotate terms with Gensler's star test. |
 | `existential-import` | `false` | `syllogism` | Assume all term classes are non-empty when checking `valid`. |
+
+> `draw-proposition` and `draw-syllogism` accept the same drawing parameters (`step`, `shade`, `mark`, `mark-bg`, `label-offset`, `frame`, `venn-style`, `label-style`, `mark-style`) plus `name` (`str` or `none`).
 
 ## Development
 

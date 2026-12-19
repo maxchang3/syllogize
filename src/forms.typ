@@ -4,9 +4,11 @@
 ///
 /// Each entry maps a lowercase Latin mnemonic name to a `(major, minor, conclusion)`
 /// tuple using standard terms `S`, `P`, and `M`, ready to spread directly into
-/// `syllogism`:
+/// `syllogism` or `is-valid`:
 ///
-/// #example(`#let res = syllogism(..forms.darapti, existential-import: true)`)
+/// ```example
+/// #let res = syllogism(..forms.darapti, existential-import: true)
+/// ```
 #let forms = (
   // Figure 1 (M-P, S-M |- S-P)
   barbara: ("MAP", "SAM", "SAP"),
