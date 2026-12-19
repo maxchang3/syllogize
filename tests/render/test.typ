@@ -1,6 +1,6 @@
 // Rendering and API smoke tests for `proposition`, `syllogism`, and CeTZ draw helpers.
 
-#import "@preview/cetz:0.5.2"
+#import "@preview/cetz:0.5.3"
 #import "/src/lib.typ": draw-proposition, draw-syllogism, forms, proposition, syllogism
 
 // Equation numbering should not leak into syllogism formulas.
