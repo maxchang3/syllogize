@@ -3,8 +3,9 @@
 [![Typst Universe version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Ftypst.app%2Funiverse%2Fpackage%2Fsyllogize&query=%2Fhtml%2Fbody%2Fdiv%2Fmain%2Fdiv%5B2%5D%2Faside%2Fsection%5B2%5D%2Fdl%2Fdd%5B3%5D&logo=typst&label=Universe&color=%23239DAE)](https://typst.app/universe/package/syllogize)
 [![MIT license](https://img.shields.io/github/license/maxchang3/syllogize?style=flat-square)](LICENSE)
 
-Easily draw Venn diagrams for categorical propositions and syllogisms in Typst, with automatic validity checking and step-by-step slide reveals. Built on [CeTZ](https://typst.app/universe/package/cetz) and [cetz-venn](https://typst.app/universe/package/cetz-venn).
+English | [简体中文](README_zh.md)
 
+Easily draw Venn diagrams for categorical propositions and syllogisms in Typst, with automatic validity checking and step-by-step slide reveals. Built on [CeTZ](https://typst.app/universe/package/cetz) and [cetz-venn](https://typst.app/universe/package/cetz-venn).
 
 See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examples/demo.typ) and [examples/slides.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examples/slides.typ) for complete documents.
 
@@ -31,7 +32,7 @@ See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examp
 
 ## Syllogisms & Validity
 
-`syllogism(major, minor, conclusion)` assigns the conclusion's subject and predicate to the left (`a`) and right (`b`) circles and the middle term to the bottom (`c`) circle. Universal premises shade empty regions; particular premises place `mark` in the remaining unshaded region (or on the boundary between two unshaded regions).
+`syllogism(major, minor, conclusion)` maps the conclusion's subject and predicate to the left (`a`) and right (`b`) circles, and the middle term to the bottom (`c`) circle. Universal premises are drawn first by filling empty regions with `shade`, followed by particular premises placing `mark` in the remaining region (or on the boundary when spanning two regions).
 
 ```typst
 #import "@preview/syllogize:0.0.1": syllogism
@@ -45,7 +46,7 @@ See [examples/demo.typ](https://github.com/maxchang3/syllogize/blob/v0.0.1/examp
 
 - **`valid`** is always evaluated from both premises (independent of `step`), so you can format or omit the verdict as needed.
 - **`existential-import: true`** evaluates validity from the Aristotelian standpoint (assuming every term class is non-empty), affecting `valid` for particular conclusions without altering the diagram.
-- **`stars: true`** annotates terms with `*` per Gensler's star test (notational only; does not affect `valid`).
+- **`stars: true`** annotates terms with `*` using Gensler's star test.
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
