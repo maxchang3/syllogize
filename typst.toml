@@ -11,6 +11,3 @@ keywords = ["logic", "syllogism", "venn", "diagram", "categorical"]
 categories = ["visualization"]
 disciplines = ["mathematics", "philosophy"]
 exclude = [".github/**", "examples/**", "tests/**", "scripts/**"]
-
-[tool.package-check.lints]
-"src/kebab-case" = { allow.matches = ["_[a-z0-9-]+"] }
