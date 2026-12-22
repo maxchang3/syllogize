@@ -100,6 +100,14 @@
   content((2.5, 2.8), anchor: "south", [witness])
 })
 
+// Middle-term circle on top (`middle: top`)
+#syllogism(..forms.darii, middle: top, length: 0.6cm).diagram
+#cetz.canvas(length: 0.6cm, {
+  import cetz.draw: line
+  draw-syllogism(..forms.darii, name: "s", middle: top)
+  line((0, 0), "s.abc", stroke: blue)
+})
+
 // Steps -1..3 and tiling shade
 #let hatch = tiling(size: (6pt, 6pt))[
   #place(line(start: (0%, 100%), end: (100%, 0%), stroke: 0.6pt + luma(70)))
