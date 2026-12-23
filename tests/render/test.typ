@@ -3,6 +3,8 @@
 #import "@preview/cetz:0.5.3"
 #import "/src/lib.typ": draw-proposition, draw-syllogism, forms, proposition, syllogism
 
+#set text(font: ("Libertinus Serif", "Noto Naskh Arabic", "Noto Serif CJK SC"))
+
 // Equation numbering should not leak into syllogism formulas.
 #set math.equation(numbering: "(1)")
 

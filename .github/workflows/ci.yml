@@ -26,7 +26,7 @@ jobs:
           tytanic-version: 0.4.1
 
       - name: Run tests
-        run: tt run --warnings promote
+        run: scripts/test.sh
 
       - name: Upload test diffs on failure
         if: failure()
