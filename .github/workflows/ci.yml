@@ -25,8 +25,18 @@ jobs:
         with:
           tytanic-version: 0.4.1
 
+      - name: Install test fonts
+        run: |
+          mkdir -p "$RUNNER_TEMP/fonts"
+          curl -fsSL \
+            'https://raw.githubusercontent.com/google/fonts/ba5b6e57f9ba58c967fbe54dafb5eaa12fcc77c9/ofl/notonaskharabic/NotoNaskhArabic%5Bwght%5D.ttf' \
+            -o "$RUNNER_TEMP/fonts/NotoNaskhArabic.ttf"
+          curl -fsSL \
+            'https://raw.githubusercontent.com/notofonts/noto-cjk/Serif2.003/Serif/OTF/SimplifiedChinese/NotoSerifCJKsc-Regular.otf' \
+            -o "$RUNNER_TEMP/fonts/NotoSerifCJKsc-Regular.otf"
+
       - name: Run tests
-        run: scripts/test.sh
+        run: tt --font-path "$RUNNER_TEMP/fonts" run --warnings promote
 
       - name: Upload test diffs on failure
         if: failure()
