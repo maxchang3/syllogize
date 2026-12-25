@@ -5,33 +5,32 @@
 
 English | [简体中文](README_zh.md)
 
-Draw Venn diagrams for categorical propositions and syllogisms in Typst, built on [CeTZ](https://typst.app/universe/package/cetz) and [cetz-venn](https://typst.app/universe/package/cetz-venn).
-
-- **Propositions & syllogisms**: 3-letter codes (`MAP`, `SIM`, `SIP`) and 24 built-in [named forms](#named-forms)
-- **Validity checking**: Boolean and Aristotelian (`existential-import`) standpoints, plus Gensler's star test
-- **Customization**: custom layouts (`layout`), term labels, 17 built-in languages, and automatic dark-mode adaptation
-- **Slides & composition**: progressive `step` reveals (Touying-ready) and `draw-*` primitives with CeTZ region anchors
+Draw Venn diagrams for categorical syllogisms in Typst, with validity checking and step-by-step reveals, built on [CeTZ](https://typst.app/universe/package/cetz) and [cetz-venn](https://typst.app/universe/package/cetz-venn).
 
 See [examples/demo.typ](examples/demo.typ) and [examples/slides.typ](examples/slides.typ) for complete documents.
 
 ## Quick Start
 
-`syllogism` returns `(diagram, formula, valid)` (`proposition` returns `(diagram, formula)`), so you can lay out the diagram, formula, and verdict however you like:
+Use `syllogism` to get a syllogism's Venn diagram, formula, and validity (or call `is-valid` if you only need the boolean verdict):
 
 ```typst
 #import "@preview/syllogize:0.0.1": syllogism
 
 #let (diagram, formula, valid) = syllogism("MAP", "SIM", "SIP")
-#grid(columns: 2, align: center + horizon, column-gutter: 1.5em, formula, diagram)
+
+#grid(
+  formula, diagram,
+  columns: 2,
+  align: center + horizon,
+  column-gutter: 1.5em,
+)
 ```
 
 <p align="center">
   <img src="assets/quickstart.svg" alt="Darii syllogism (MAP, SIM, SIP) showing formula on the left and three-circle Venn diagram on the right">
 </p>
 
-## Categorical Propositions
-
-Both `proposition` and `syllogism` take 3-letter uppercase codes (such as `SAP`): **subject**, **proposition type** (`A`, `E`, `I`, or `O`), and **predicate**:
+Each proposition is written as 3 uppercase letters (such as `SAP`): **subject**, **proposition type** (`A`, `E`, `I`, or `O`), and **predicate**:
 
 | Type | Reading | Diagram |
 | --- | --- | --- |
@@ -39,6 +38,8 @@ Both `proposition` and `syllogism` take 3-letter uppercase codes (such as `SAP`)
 | `E` | No S are P | Shade S inside P |
 | `I` | Some S are P | Mark S inside P |
 | `O` | Some S are not P | Mark S outside P |
+
+To draw a single proposition, use `proposition`:
 
 ```typst
 #import "@preview/syllogize:0.0.1": proposition
@@ -58,28 +59,7 @@ Both `proposition` and `syllogism` take 3-letter uppercase codes (such as `SAP`)
   <img src="assets/propositions.svg" alt="The four categorical proposition types A, E, I, and O drawn as two-circle Venn diagrams">
 </p>
 
-## Validity
-
-`syllogism` returns a boolean `valid` verdict so you can format or omit it as needed. If you only need the boolean check without rendering, call `is-valid(major, minor, conclusion, existential-import: false)`.
-
-```typst
-#import "@preview/syllogize:0.0.1": syllogism
-
-#let (diagram, formula, valid) = syllogism("MIP", "MAS", "SAP")
-#grid(
-  columns: 2,
-  align: center + horizon,
-  column-gutter: 1.5em,
-  stack(spacing: 0.5em, formula, if valid [Valid] else [Invalid]),
-  diagram,
-)
-```
-
-<p align="center">
-  <img src="assets/invalid.svg" alt="Invalid syllogism IAA-3 (MIP, MAS, SAP) with its formula, Invalid verdict, and Venn diagram">
-</p>
-
-### Existential Import
+## Existential Import
 
 By default, validity follows the Boolean standpoint (universal premises do not assume any term class is non-empty), so forms like *Darapti* evaluate to invalid. Set `existential-import: true` for the Aristotelian standpoint: every term class is assumed non-empty, and any circle with only one unshaded region gets an existential mark (default `$times.o$`; override via `import-mark`):
 
@@ -104,7 +84,7 @@ By default, validity follows the Boolean standpoint (universal premises do not a
   <img src="assets/existential-import.svg" alt="Darapti (MAP, MAS, SIP) compared under Boolean and Aristotelian standpoints">
 </p>
 
-### Star Test
+## Star Test
 
 Pass `stars: true` to annotate terms with `*` following Gensler's star test [^1] (distributed terms are starred in the premises, undistributed terms in the conclusion). Under the Boolean standpoint, a syllogism is valid if and only if every term letter is starred **exactly once** and there is **exactly one** star on the predicate (right-hand) side:
 
