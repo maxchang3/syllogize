@@ -82,11 +82,22 @@
   assert.eq(checked, 256)
 }
 
-// Verify public API `valid` matches and is independent of `step`.
+// Verify public API `valid` matches and is independent of `step` and `layout`.
 #{
   for s in (none, -1, 0, 1, 2, 3) {
     let res = syllogism("MAP", "SIM", "SIP", step: s)
     assert.eq(res.valid, true)
+  }
+  for lay in (
+    bottom,
+    top,
+    (top: "H", left: "D", right: "F"),
+    (top: "H", left: "D"),
+    (left: "F", right: "D"),
+    (bottom: "H", left: "F", right: "D"),
+  ) {
+    assert.eq(syllogism("HAD", "FED", "HEF", layout: lay).valid, true)
+    assert.eq(syllogism("HED", "FED", "HEF", layout: lay).valid, false)
   }
   let darapti-bool = syllogism(..forms.darapti)
   let darapti-arist = syllogism(..forms.darapti, existential-import: true)

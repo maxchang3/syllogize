@@ -102,11 +102,13 @@
   content((2.5, 2.8), anchor: "south", [witness])
 })
 
-// Middle-term circle on top (`middle: top`)
-#syllogism(..forms.darii, middle: top, length: 0.6cm).diagram
+// Circle `layout` (`top` and custom dictionary) and `existential-import`
+#syllogism(..forms.darii, layout: top, length: 0.6cm).diagram
+#syllogism("HAD", "FED", "HEF", layout: (top: "H", left: "D", right: "F"), length: 0.6cm).diagram
+#syllogism(..forms.darapti, existential-import: true, length: 0.6cm).diagram
 #cetz.canvas(length: 0.6cm, {
   import cetz.draw: line
-  draw-syllogism(..forms.darii, name: "s", middle: top)
+  draw-syllogism(..forms.darii, name: "s", layout: top)
   line((0, 0), "s.abc", stroke: blue)
 })
 
