@@ -59,6 +59,17 @@ To draw a single proposition, use `proposition`:
   <img src="assets/propositions.svg" alt="The four categorical proposition types A, E, I, and O drawn as two-circle Venn diagrams">
 </p>
 
+## Named Forms
+
+`forms` exports the 24 traditionally named valid syllogisms, ready to spread into `syllogism`, `is-valid`, or `draw-syllogism` (e.g. `syllogism(..forms.barbara)`):
+
+| Figure | Forms |
+| --- | --- |
+| 1 | `barbara`, `celarent`, `darii`, `ferio`, `barbari`, `celaront` |
+| 2 | `cesare`, `camestres`, `festino`, `baroco`, `cesaro`, `camestros` |
+| 3 | `datisi`, `disamis`, `ferison`, `bocardo`, `darapti`, `felapton` |
+| 4 | `camenes`, `dimaris`, `fresison`, `bramantip`, `camenos`, `fesapo` |
+
 ## Existential Import
 
 By default, validity follows the Boolean standpoint (universal premises do not assume any term class is non-empty), so forms like *Darapti* evaluate to invalid. Set `existential-import: true` for the Aristotelian standpoint: every term class is assumed non-empty, and any circle with only one unshaded region gets an existential mark (default `$times.o$`; override via `import-mark`):
@@ -99,55 +110,6 @@ Pass `stars: true` to annotate terms with `*` following Gensler's star test [^1]
   <img src="assets/stars.svg" alt="Baroco (PAM, SOM, SOP) formula annotated with Gensler's star test">
 </p>
 
-## Customization
-
-### General
-
-- **`labels`** replaces term letters in the formula while keeping single-letter labels on the diagram.
-- **`lang`** defaults to `auto` (follows `text.lang` / `text.region`, falling back to English), or accepts any [built-in language tag](#built-in-languages) or a custom dictionary mapping `A`/`E`/`I`/`O` to `(s, p) => content` (omitted keys fall back to English).
-- **`layout`** controls the three-circle arrangement: `bottom` (default) or `top` places the middle term, or pass a position dictionary such as `(top: "H", left: "D", right: "F")` (one slot may be omitted).
-
-```typst
-#import "@preview/syllogize:0.0.1": forms, syllogism
-
-#let (diagram, formula, ..) = syllogism(
-  ..forms.baroco,
-  lang: "fr",
-  labels: (M: [mammifères], P: [poissons], S: [baleines]),
-  layout: top,
-)
-```
-
-### Styling
-
-Use `.with(...)` to reuse a consistent theme. Default strokes and `shade: auto` follow `text.fill` (adapting automatically to dark themes), while unshaded regions and the outer frame interior are transparent by default (override with `fill` or `*-fill` in `venn-style`).
-
-```typst
-#import "@preview/syllogize:0.0.1": forms, syllogism
-
-#let hatch = tiling(size: (6pt, 6pt))[
-  #place(line(start: (0%, 100%), end: (100%, 0%), stroke: 0.6pt + luma(70)))
-]
-
-#let styled-syl = syllogism.with(
-  length: 1.05cm,
-  shade: hatch,
-  mark-style: (fill: red.darken(15%)),
-  label-style: (weight: "bold"),
-  venn-style: (stroke: 0.9pt + luma(40), padding: 0.65),
-)
-
-#let (diagram, formula, ..) = styled-syl(
-  ..forms.ferio,
-  labels: (M: [mammals], P: [insects], S: [marine animals]),
-)
-#grid(columns: 2, align: center + horizon, column-gutter: 1.5em, formula, diagram)
-```
-
-<p align="center">
-  <img src="assets/styles.svg" alt="Ferio drawn with hatched shading, custom labels, bold circle letters, and a red crossmark">
-</p>
-
 ## Step-by-Step Reveals
 
 Use `step` to reveal the diagram progressively (`valid` always reflects the full premises regardless of `step`): `< 0` hides everything, `0` shows empty circles, `1` reveals the major premise (complete for `proposition`), `2` reveals the minor premise, and `3+` (or `none`) reveals the full syllogism.
@@ -179,6 +141,55 @@ With slide packages such as [Touying](https://typst.app/universe/package/touying
 ])
 ```
 
+## Customization
+
+### General
+
+- **`labels`** replaces term letters in the formula while keeping single-letter labels on the diagram.
+- **`lang`** defaults to `auto` (follows `text.lang` / `text.region`, falling back to English), includes built-in BCP-47 support for `ar`, `ca`, `cs`, `da`, `de`, `en`, `es`, `et`, `fi`, `fr`, `it`, `ja`, `ko`, `pt`, `ru`, `zh`, `zh-TW`, or accepts a custom dictionary mapping `A`/`E`/`I`/`O` to `(s, p) => content` (omitted keys fall back to English).
+- **`layout`** controls the layout: pass `bottom` (default) or `top` to position the middle term, or a position dictionary such as `(top: "H", left: "D", right: "F")` to place each term (one slot may be omitted).
+
+```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
+#let (diagram, formula, ..) = syllogism(
+  ..forms.baroco,
+  lang: "fr",
+  labels: (M: [mammifères], P: [poissons], S: [baleines]),
+  layout: top,
+)
+```
+
+### Styling
+
+Use `.with(...)` to reuse a consistent theme.
+
+```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
+#let hatch = tiling(size: (6pt, 6pt))[
+  #place(line(start: (0%, 100%), end: (100%, 0%), stroke: 0.6pt + luma(70)))
+]
+
+#let styled-syl = syllogism.with(
+  length: 1.05cm,
+  shade: hatch,
+  mark-style: (fill: red.darken(15%)),
+  label-style: (weight: "bold"),
+  venn-style: (stroke: 0.9pt + luma(40), padding: 0.65),
+)
+
+#let (diagram, formula, ..) = styled-syl(
+  ..forms.ferio,
+  labels: (M: [mammals], P: [insects], S: [marine animals]),
+)
+#grid(columns: 2, align: center + horizon, column-gutter: 1.5em, formula, diagram)
+```
+
+<p align="center">
+  <img src="assets/styles.svg" alt="Ferio drawn with hatched shading, custom labels, bold circle letters, and a red crossmark">
+</p>
+
 ## CeTZ Integration
 
 To embed diagrams inside an existing `cetz.canvas` and overlay custom arrows or annotations, use `draw-proposition` and `draw-syllogism`. They scale with the enclosing canvas's `length`, inherit the active CeTZ stroke paint for `shade: auto`, and expose all `venn2` / `venn3` region anchors when `name` is set:
@@ -199,9 +210,7 @@ To embed diagrams inside an existing `cetz.canvas` and overlay custom arrows or 
   <img src="assets/cetz.svg" alt="Darii embedded in a CeTZ canvas with a blue callout arrow pointing to the s.abc anchor">
 </p>
 
-## Reference
-
-### Parameters
+## Parameters
 
 All optional parameters for `proposition` and `syllogism`:
 
@@ -225,21 +234,6 @@ All optional parameters for `proposition` and `syllogism`:
 | `layout` | `bottom` | `syllogism` | Custom three-circle layout: pass `bottom` / `top` to place the middle term, or a position dictionary such as `(top: "H", left: "D", right: "F")` (one slot may be omitted). |
 
 > `draw-proposition` and `draw-syllogism` accept all drawing parameters above (everything except `labels`, `lang`, `length`, and `stars`), plus an optional `name` (`str` or `none`) to expose region anchors.
-
-### Named Forms
-
-`forms` exports the 24 traditionally named valid syllogisms, ready to spread into `syllogism`, `is-valid`, or `draw-syllogism` (e.g. `syllogism(..forms.barbara)`):
-
-| Figure | Unconditionally valid (Boolean) | Conditionally valid (Aristotelian) |
-| --- | --- | --- |
-| 1 | `barbara`, `celarent`, `darii`, `ferio` | `barbari`, `celaront` |
-| 2 | `cesare`, `camestres`, `festino`, `baroco` | `cesaro`, `camestros` |
-| 3 | `datisi`, `disamis`, `ferison`, `bocardo` | `darapti`, `felapton` |
-| 4 | `camenes`, `dimaris`, `fresison` | `bramantip`, `camenos`, `fesapo` |
-
-### Built-in Languages
-
-`lang` supports BCP-47 variants and includes built-in translations for: `ar`, `ca`, `cs`, `da`, `de`, `en`, `es`, `et`, `fi`, `fr`, `it`, `ja`, `ko`, `pt`, `ru`, `zh`, `zh-TW`.
 
 ## Development
 

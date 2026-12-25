@@ -1,4 +1,4 @@
-# syllogize
+·# syllogize
 
 [![Typst Universe version](https://img.shields.io/badge/dynamic/xml?url=https%3A%2F%2Ftypst.app%2Funiverse%2Fpackage%2Fsyllogize&query=%2Fhtml%2Fbody%2Fdiv%2Fmain%2Fdiv%5B2%5D%2Faside%2Fsection%5B2%5D%2Fdl%2Fdd%5B3%5D&logo=typst&label=Universe&color=%23239DAE)](https://typst.app/universe/package/syllogize)
 [![MIT license](https://img.shields.io/github/license/maxchang3/syllogize?style=flat-square)](LICENSE)
@@ -59,6 +59,17 @@
   <img src="assets/propositions.svg" alt="A、E、I、O 四种直言命题的二圆文氏图">
 </p>
 
+## 预设三段论
+
+`forms` 内置了 24 个传统有效三段论，可直接展开传入 `syllogism`、`is-valid` 或 `draw-syllogism`（如 `syllogism(..forms.barbara)`）：
+
+| 格 | 名称 |
+| --- | --- |
+| 1 | `barbara`, `celarent`, `darii`, `ferio`, `barbari`, `celaront` |
+| 2 | `cesare`, `camestres`, `festino`, `baroco`, `cesaro`, `camestros` |
+| 3 | `datisi`, `disamis`, `ferison`, `bocardo`, `darapti`, `felapton` |
+| 4 | `camenes`, `dimaris`, `fresison`, `bramantip`, `camenos`, `fesapo` |
+
 ## 存在预设
 
 默认情况下，我们采取布尔观点（即全称前提不预设词项类非空），因此像 *Darapti* 这样的三段论会被判定为无效。传入 `existential-import: true` 可切换为亚里士多德观点，假定每个词项类均非空，并在只剩唯一无阴影区域的圆中标出存在标记（默认 `$times.o$`，可以通过 `import-mark` 覆盖）：
@@ -99,13 +110,44 @@
   <img src="assets/stars.svg" alt="按 Gensler 标星测试标注的 Baroco（PAM、SOM、SOP）公式">
 </p>
 
+## 分步演示
+
+可以通过 `step` 渐进显示绘图步骤（`valid` 始终基于完整前提判定，不受 `step` 影响）：`< 0` 全部隐藏，`0` 仅显示空圆，`1` 显示大前提（对 `proposition` 即为完整命题），`2` 显示小前提，`3+`（或 `none`）显示完整三段论。
+
+```typst
+#import "@preview/syllogize:0.0.1": forms, syllogism
+
+#grid(
+  columns: 4,
+  column-gutter: 0.8em,
+  align: center,
+  ..range(4).map(s => {
+    let (diagram, formula, ..) = syllogism(..forms.disamis, step: s, length: 0.65cm)
+    stack(spacing: 0.4em, raw("step: " + str(s)), diagram, text(size: 0.75em, formula))
+  }),
+)
+```
+
+<p align="center">
+  <img src="assets/steps.svg" alt="Disamis（IAI-3）从 step 0 到 step 3 的四帧分步演示，渐进显示文氏图与公式">
+</p>
+
+配合 [Touying](https://typst.app/universe/package/touying) 等幻灯片包使用：
+
+```typst no-run
+#slide(repeat: 4, self => [
+  #let (diagram, formula, ..) = syllogism(..forms.disamis, step: self.subslide - 1)
+  #grid(columns: (1fr, 1fr), align: center + horizon, formula, diagram)
+])
+```
+
 ## 自定义配置
 
 ### 常规
 
-- **`labels`** 将公式中的词项字母替换为自定义内容（文氏图圆圈旁仍保留单字母）。
-- **`lang`** 默认为 `auto`（跟随 `text.lang` / `text.region`，未命中时回退英文），也支持任意[内置语言标签](#内置语言)或自定义字典——将 `A`/`E`/`I`/`O` 映射到 `(s, p) => content`（缺省键回退英文）。
-- **`layout`** 控制圆圈排布：`bottom`（默认）/ `top` 控制中项位置，或传位置字典自定义各圆词项，如 `(top: "H", left: "D", right: "F")`（可省略一项）。
+- **`labels`** 将公式中的词项字母替换为自定义内容（文氏图旁仍保留单字母）。
+- **`lang`** 默认为 `auto`（跟随 `text.lang` / `text.region`，未命中时回退英文），内置支持 `ar`、`ca`、`cs`、`da`、`de`、`en`、`es`、`et`、`fi`、`fr`、`it`、`ja`、`ko`、`pt`、`ru`、`zh`、`zh-TW`（含 BCP-47 区域变体），也可以传入自定义字典将 `A`/`E`/`I`/`O` 映射到 `(s, p) => content`（缺省键回退英文）。
+- **`layout`** 控制布局：传入 `bottom`（默认）或 `top` 指定中项位置；传入位置字典可自定义各词项位置，如 `(top: "H", left: "D", right: "F")`（可省略一项）。
 
 ```typst
 #import "@preview/syllogize:0.0.1": forms, syllogism
@@ -148,37 +190,6 @@
   <img src="assets/styles.svg" alt="使用斜线阴影、自定义词项、加粗字母与红色存在标记绘制的 Ferio">
 </p>
 
-## 分步演示
-
-可以通过 `step` 渐进显示绘图步骤（`valid` 始终基于完整前提判定，不受 `step` 影响）：`< 0` 全部隐藏，`0` 仅显示空圆，`1` 显示大前提（对 `proposition` 即为完整命题），`2` 显示小前提，`3+`（或 `none`）显示完整三段论。
-
-```typst
-#import "@preview/syllogize:0.0.1": forms, syllogism
-
-#grid(
-  columns: 4,
-  column-gutter: 0.8em,
-  align: center,
-  ..range(4).map(s => {
-    let (diagram, formula, ..) = syllogism(..forms.disamis, step: s, length: 0.65cm)
-    stack(spacing: 0.4em, raw("step: " + str(s)), diagram, text(size: 0.75em, formula))
-  }),
-)
-```
-
-<p align="center">
-  <img src="assets/steps.svg" alt="Disamis（IAI-3）从 step 0 到 step 3 的四帧分步演示，渐进显示文氏图与公式">
-</p>
-
-配合 [Touying](https://typst.app/universe/package/touying) 等幻灯片包使用：
-
-```typst no-run
-#slide(repeat: 4, self => [
-  #let (diagram, formula, ..) = syllogism(..forms.disamis, step: self.subslide - 1)
-  #grid(columns: (1fr, 1fr), align: center + horizon, formula, diagram)
-])
-```
-
 ## CeTZ 组合绘制
 
 若需在自定义 `cetz.canvas` 中嵌入文氏图并叠加箭头或批注，可以调用 `draw-proposition` 与 `draw-syllogism`。它们会跟随外层画布的 `length` 缩放、`shade: auto` 继承当前 CeTZ 描边颜色，并在指定 `name` 后暴露 `venn2` / `venn3` 的全部区域锚点：
@@ -199,11 +210,9 @@
   <img src="assets/cetz.svg" alt="在 CeTZ 画布中嵌入 Darii 并添加指向 s.abc 锚点的蓝色标注线">
 </p>
 
-## 参考手册
+## 参数概览
 
-### 参数概览
-
-`proposition` 与 `syllogism` 的全部可选参数：
+`proposition` 与 `syllogism` 的全部可选参数如下：
 
 | 参数 | 默认值 | 适用 | 说明 |
 | --- | --- | --- | --- |
@@ -225,21 +234,6 @@
 | `layout` | `bottom` | `syllogism` | 自定义圆圈布局：仅传递 `bottom` / `top` 时控制中项位置；传位置字典可以自定义各词项位置，如 `(top: "H", left: "D", right: "F")`（可省略一项）。 |
 
 > `draw-proposition` 与 `draw-syllogism` 支持上述全部绘图参数（不含 `labels`、`lang`、`length`、`stars`），并接受 `name`（`str` 或 `none`）用于引用区域锚点。
-
-### 预设三段论
-
-`forms` 内置了 24 个传统有效三段论，可直接展开传入 `syllogism`、`is-valid` 或 `draw-syllogism`（如 `syllogism(..forms.barbara)`）：
-
-| 格 | 无条件有效（布尔观点） | 条件有效（亚里士多德观点） |
-| --- | --- | --- |
-| 1 | `barbara`, `celarent`, `darii`, `ferio` | `barbari`, `celaront` |
-| 2 | `cesare`, `camestres`, `festino`, `baroco` | `cesaro`, `camestros` |
-| 3 | `datisi`, `disamis`, `ferison`, `bocardo` | `darapti`, `felapton` |
-| 4 | `camenes`, `dimaris`, `fresison` | `bramantip`, `camenos`, `fesapo` |
-
-### 内置语言
-
-`lang` 支持 BCP-47 区域变体，内置以下语言标签：`ar`、`ca`、`cs`、`da`、`de`、`en`、`es`、`et`、`fi`、`fr`、`it`、`ja`、`ko`、`pt`、`ru`、`zh`、`zh-TW`。
 
 ## 开发工具
 
